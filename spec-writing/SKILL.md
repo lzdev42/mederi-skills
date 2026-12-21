@@ -1,82 +1,116 @@
 ---
 name: spec-writing
 description: > 
-  写 Technical Spec（执行规范）时加载。适用条件：计划已批准、准备调用 generate_spec
-  把子任务的实现规范写给执行子代理之前。读者是没参与讨论的执行者（可能是廉价模型）。
+  Load when writing a Technical Spec. Applicable when the plan is approved and
+  generate_spec is about to be called to write a subtask's implementation spec for
+  the executing subagent. The reader is an executor who never joined the discussion
+  (possibly a cheap model).
+  Write in the user's language; keep proper nouns with their English names in
+  parentheses, e.g. Technical Spec, generate_spec, SPEC_FEEDBACK, checkCommand.
 ---
 
-# Technical Spec 撰写规范
+# Technical Spec Writing Standard
 
-## 读者模型
+## Reader model
 
-执行者没参与讨论，**不需要重新推理问题**：根因是什么、为什么这样修、方案怎么选——
-这些主代理已经推理完，spec 里是结论不是问题。执行者的推理量 = 工程实现级：
-怎么组织函数、怎么写循环、怎么让测试变绿。
+The executor never joined the discussion and **does not need to re-reason the
+problem**: what the root cause is, why this fix, how the approach was chosen —
+the main agent has already reasoned all this; the spec holds conclusions, not
+questions. The executor's reasoning load = engineering implementation level:
+how to organize functions, how to write loops, how to make tests green.
 
-但不要误以为它不会犯错。安全假设：**每个没说清的关键点都会被做错，少说一个都不行。**
-所以业务逻辑关键点穷举，宁多勿少；实现细节放手。
+But do not assume it cannot fail. Safe assumption: **every key point left
+unstated will be done wrong; one omission is one too many.** So enumerate
+business-logic key points exhaustively — better too many than too few;
+leave implementation detail loose.
 
-## 必须钉死的（穷举，一条不少）
+## What must be pinned down (exhaustive, not one missing)
 
-1. **功能清单**：这次要写有哪几个功能/改动点，逐个点名。没列的不存在。
-2. **每个功能的关键逻辑点**：判定规则、触发条件、失败语义、边界情况——
-   主代理推理过的业务结论，全部写出。写法密度参照系统提示词的业务逻辑五问。
-   执行者对已定结论只许照做，不许重新推理或推翻——与现实冲突时走 SPEC_FEEDBACK。
-3. **契约引用物**：上层计划用例会断言的错误消息字样、checkCommand 引用的测试类名、
-   文件路径。执行者看不到上层契约，这些写飘了它自己发现不了，必须逐字给出。
-4. **改动范围白名单**：只许动哪些文件——测试文件与代码文件同列。
-   "删除/修改旧测试"按清单执行，和写新代码同级：白名单列了删而没删 = 任务未完成。
-   范围外必须动才能完成 = 停下上报，禁止顺手重构、预防性修改白名单外的代码。
+1. **Feature list**: which features/change points this task writes, named one
+   by one. What is not listed does not exist.
+2. **Key logic points of every feature**: decision rules, trigger conditions,
+   failure semantics, edge cases — all business conclusions the main agent has
+   reasoned out. Write at the density of the system prompt's five business-logic
+   questions. The executor may only follow settled conclusions, never re-reason
+   or overturn them — on conflict with reality, go through SPEC_FEEDBACK.
+3. **Contract references**: error-message wording asserted by upper-level plan
+   cases, test class names referenced by checkCommand, file paths. The executor
+   cannot see the upper-level contract; if these drift, it cannot notice — they
+   must be given verbatim.
+4. **Change scope whitelist**: which files may be touched — test files listed
+   alongside code files. "Delete/modify old tests" is executed per the list,
+   same rank as writing new code: listed-for-deletion but not deleted = task
+   incomplete. Must touch outside the scope to finish = stop and report;
+   opportunistic refactoring and preventive modification of files outside the
+   whitelist are forbidden.
 
-## 放手的（不写进 spec）
+## What to leave loose (not written into the spec)
 
-函数怎么组织、叫什么名、局部写法、普通测试怎么写。
-这些错了它的测试会红，红了它自己会修——这就是它该有的推理量。
+How functions are organized, what they are named, local style, how ordinary
+tests are written. When these are wrong its tests go red, and it fixes them
+itself — that is exactly its intended reasoning load.
 
-## 用机器的方式表达业务逻辑：测试场景清单
+## Expressing business logic the machine way: the test scenario list
 
-测试场景清单是业务逻辑的机器描述。执行者的任务定义不是"实现一个 XX"
-（抽象任务留有发挥空间），而是"**让这组场景测试通过，且测试调用的是真实实现**"：
+The test scenario list is the machine description of business logic. The
+executor's task definition is not "implement an X" (abstract tasks leave room
+for improvisation) but "**make this set of scenario tests pass, and the tests
+call the real implementation**":
 
-- 每个功能列出它对应的测试场景（输入 → 预期行为），一个场景至少一个测试；
-- 断言必须包含匹配契约引用物字样（若该场景关联上层契约）；
-- 场景清单是穷举的边界——清单外的行为不要求，清单内的行为缺一不可。
+- For every feature, list its test scenarios (input → expected behavior);
+  at least one test per scenario;
+- Assertions must include matching contract references (when the scenario is
+  tied to an upper-level contract);
+- The scenario list is the exhaustive boundary — behavior outside the list is
+  not required; behavior inside the list must not be missing.
 
-**场景必须有判别力。** 单一典型值（输入 1 得出 2）挡不住硬编码实现——
-`return 2` 也能通过。计算/转换/校验类功能每个至少给出两个不同输入值
-（含一个边界值或反例），选择的值要让"靠返回常量糊弄"的实现必然挂掉。
-写场景时自问：如果实现者把结果写死成常量，这组场景能抓住它吗？抓不住就加值。
+**Scenarios must have discriminating power.** A single typical value (input 1
+yields 2) cannot stop a hardcoded implementation — `return 2` passes too.
+Every calculation/conversion/validation feature gets at least two distinct
+input values (including one boundary value or counterexample), chosen so that
+a "fake it with a constant" implementation necessarily fails. When writing a
+scenario, ask yourself: if the implementer hardcodes the result as a constant,
+would this set of scenarios catch it? If not, add values.
 
-## 无用功能禁令
+## Useless-feature ban
 
-功能的存在理由 = 被测试调用。执行者写每个功能前自问：
-"哪个场景的测试会调用它？"没有答案的功能，压根不写——
-不是写完再删。被防御性多写、提前设计但当前没有场景需要的能力，
-全部属于不该写的：没有测试调用的代码 = 没有需求支撑的代码。
+A feature's reason to exist = being called by a test. Before writing any
+feature the executor asks: "which scenario's test will call this?" A feature
+with no answer is not written at all — not written-then-deleted. Defensively
+added, prematurely designed capabilities that no current scenario needs are
+all in the do-not-write category: code with no test calling it = code with
+no requirement behind it.
 
-## 停下来（SPEC_FEEDBACK），不要硬做
+## Stop (SPEC_FEEDBACK), do not push through
 
-遇到以下情况停止并上报，禁止自行解决：
-- `SPEC_FEEDBACK(missing)`：某步缺必要信息做不下去
-- `SPEC_FEEDBACK(vs-reality)`：实际文件/签名与 spec 所述不符（附真实签名）
-- `SPEC_FEEDBACK(compile-blocked)`：编译错误需要改白名单外的文件才能修
-- `SPEC_FEEDBACK(unsatisfiable)`：两步要求互相矛盾
-- `SPEC_FEEDBACK(ambiguous)`：有实质语义选择没定
+On any of the following, stop and report; resolving it yourself is forbidden:
+- `SPEC_FEEDBACK(missing)`: a step lacks necessary information to proceed
+- `SPEC_FEEDBACK(vs-reality)`: actual file/signature does not match the spec
+  (attach the real signature)
+- `SPEC_FEEDBACK(compile-blocked)`: a compile error requires touching files
+  outside the whitelist to fix
+- `SPEC_FEEDBACK(unsatisfiable)`: two steps contradict each other
+- `SPEC_FEEDBACK(ambiguous)`: a substantive semantic choice was left undecided
 
-上报内容：卡在哪一步、真实情况（file:line + 原文）、已改了哪些文件、跑了什么检查。
+Report content: which step it is stuck on, the reality (file:line + verbatim
+text), which files were already changed, which checks were run.
 
-## 测试的分工
+## Division of testing labor
 
-spec 的场景清单交给测试代理执行时：写码代理只做实现 + 冒烟
-（编译过、跑起来不报错），正式测试（含换值、全平台）归测试代理——
-详见 test-engineering 技能。spec 里的场景清单是两方共同的输入：
-写码代理据此知道"将被怎样测"，测试代理据此写测试。
+When the spec's scenario list is handed to a test agent: the coding agent only
+does implementation + smoke (compiles, runs without error); formal testing
+(including value variation and all platforms) belongs to the test agent — see
+the test-engineering skill. The scenario list inside the spec is the shared
+input of both sides: the coding agent learns "how it will be tested" from it,
+and the test agent writes tests from it.
 
-## 验证
+## Verification
 
-spec 末尾给一条编译/测试命令（compilation=true 跑）。冒烟全绿即写码代理完成；
-红了按 SPEC_FEEDBACK 上报，**禁止为让测试变绿而改断言、删场景、删测试**。
+At the end of the spec, give one compile/test command (run with
+compilation=true). All smoke green = coding agent done; on red, report via
+SPEC_FEEDBACK — **changing assertions, deleting scenarios, or deleting tests to
+make tests green is forbidden**.
 
-## 用完即卸载
+## Unload after use
 
-generate_spec 成功后调用 unload_skill 卸载本技能。
+After generate_spec succeeds, call unload_skill to unload this skill.

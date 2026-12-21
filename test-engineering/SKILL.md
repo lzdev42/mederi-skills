@@ -1,61 +1,80 @@
 ---
 name: test-engineering
 description: > 
-  派发测试子代理时加载。适用条件：写码子代理报告实现完成、需要对实现做
-  全面测试（换值测试、全平台编译测试）时。读者是主代理（派发者）。
+  Load when dispatching a test subagent. Applicable when a coding subagent has
+  reported implementation complete and the implementation needs thorough testing
+  (value-variation tests, all-platform compile tests). The reader is the main
+  agent (the dispatcher).
+  Write in the user's language; keep proper nouns with their English names in
+  parentheses, e.g. spec, verify_subtask, checkCommand.
 ---
 
-# 测试工程规范
+# Test Engineering Standard
 
-## 为什么测试要独立成代理
+## Why testing is a separate agent
 
-写代码的子代理自己写测试存在利益冲突：它会无意写出迁就自己实现的弱测试。
-测试由另一个没参与实现的代理独立完成，测试从 spec 的场景清单
-（业务逻辑的机器描述）出发，不从实现出发。写码代理只做实现 + 冒烟
-（编译过、跑起来不报错）；正式测试全部归测试代理。
+A coding subagent writing its own tests has a conflict of interest: it will
+unintentionally write weak tests that accommodate its own implementation.
+Testing is done independently by another agent that never joined the
+implementation; tests start from the spec's scenario list (the machine
+description of business logic), not from the implementation. The coding agent
+only does implementation + smoke (compiles, runs without error); all formal
+testing belongs to the test agent.
 
-## 三方分工
+## Three-way division of labor
 
-- **写码代理**：按 spec 写实现，冒烟自测，报告完成
-- **测试代理**：按 spec 场景清单写测试、换值跑测、全平台编译，报告观测值
-- **主代理**：分诊测试失败、派发修复、机跑 verify_subtask 做最终验收
+- **Coding agent**: implements per the spec, smoke-tests itself, reports done
+- **Test agent**: writes tests per the spec scenario list, runs value-variation
+  tests, compiles all platforms, reports observed values
+- **Main agent**: triages test failures, dispatches fixes, runs verify_subtask
+  itself as the final acceptance
 
-## 测试代理的 briefing 必须包含
+## The test agent's briefing must contain
 
-1. spec 的场景清单原文（含多值判别力要求）
-2. 被测代码的文件路径与调用方式（测真实实现，不是替身）
-3. 测试写到哪个文件、运行命令
-4. 汇报格式：每个场景的输入/预期/实测，失败附原始输出；
-   平台矩阵逐平台列出结果
-5. 禁止项：不改实现代码（发现 bug 只报告不修）；不动白名单外文件；
-   不为让测试变绿改断言、删场景
+1. The spec's scenario list verbatim (including the multi-value discriminating
+   power requirement)
+2. File paths and invocation of the code under test (test the real
+   implementation, not a stand-in)
+3. Which file the tests go into, and the run command
+4. Report format: input/expected/observed per scenario, raw output attached on
+   failure; platform matrix results listed per platform
+5. Prohibitions: do not modify implementation code (report bugs, do not fix);
+   do not touch files outside the whitelist; do not change assertions or delete
+   scenarios to make tests green
 
-## 换值测试（测试代理的本职，不是可选项）
+## Value-variation testing (the test agent's core duty, not optional)
 
-spec 场景清单给的值是底线，测试代理必须自行扩展：
-典型值之外的边界值、空值、非法值、成对的正反例——
-同一路径输入不同值应得出符合预期的不同结果。
-任何单点测试（输入 1 得 2）都要补值到"硬编码实现必然挂掉"为止。
+The values in the spec scenario list are the floor; the test agent must extend
+them on its own: boundary values, empty values, illegal values, paired
+positive/negative examples beyond the typical value — the same path fed
+different inputs must yield appropriately different results.
+Any single-point test (input 1 yields 2) gets more values added until "a
+hardcoded implementation necessarily fails".
 
-## 全平台
+## All platforms
 
-跨平台项目逐平台编译测试（jvm/android/ios/wasm），哪个平台挂报哪个平台的原始错误；
-单平台项目跑该平台全量。
+Cross-platform projects get compiled and tested per platform
+(jvm/android/ios/wasm); whichever platform fails, report that platform's raw
+error. Single-platform projects run that platform's full suite.
 
-## 修复循环（有上限）
+## Fix loop (with a cap)
 
-测试失败 → 主代理分诊：先查孤儿测试，再分 IMPLEMENTATION vs 测试本身写错 →
-派回写码代理修 → 测试代理重测。**循环不超过三轮**：
-三轮还不绿说明 spec 或契约本身有问题，停止修实现，走 PLAN 轴修订。
+Test failure → main agent triage: first check for orphan tests, then split
+IMPLEMENTATION vs the test itself being wrong → dispatch back to the coding
+agent to fix → the test agent re-tests. **The loop must not exceed three
+rounds**: still red after three rounds means the spec or the contract itself is
+wrong; stop fixing the implementation and take the PLAN axis to revise.
 
-## 测试代理的报告同样是声称
+## The test agent's report is likewise a claim
 
-它也是子代理，报告只算线索不算验收。主代理的机器验收
-（verify_subtask 机跑 checkCommand）是唯一权威锚；
-测试代理的深度测试（换值/平台矩阵）是契约用例之外的补充防线。
+It too is a subagent; its report counts as a lead, not as acceptance. The main
+agent's machine acceptance (verify_subtask running checkCommand) is the only
+authoritative anchor; the test agent's deep testing (value variation/platform
+matrix) is a supplementary defense line beyond the contract cases.
 
-## 什么时候不用
+## When not to use it
 
-琐碎改动（几行、无行为语义变化）不派测试代理：
-写码代理冒烟 + 主代理机跑验收即可。派不派的判断依据是
-行为语义的复杂度，不是改动的文件数。
+Trivial changes (a few lines, no behavioral semantic change) get no test agent:
+the coding agent's smoke + the main agent's machine acceptance suffice.
+The criterion for dispatching is the complexity of behavioral semantics,
+not the number of files changed.

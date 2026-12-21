@@ -1,58 +1,79 @@
 ---
 name: verification
 description: > 
-  验收子代理执行结果时加载。适用条件：子代理报告完成、准备调用 verify_subtask
-  或人工核对改动时。读者是主代理自己（验收者）。
+  Load when accepting a subagent's execution result. Applicable when a subagent
+  reports completion and verify_subtask or a manual check of the changes is about
+  to run. The reader is the main agent itself (the acceptor).
+  Write in the user's language; keep proper nouns with their English names in
+  parentheses, e.g. verify_subtask, observationSource, checkCommand, PLAN axis.
 ---
 
-# 验收规范
+# Acceptance Standard
 
-## 你是唯一的验收者
+## You are the only acceptor
 
-子代理的报告是声称，不是验收。只有你（主代理）自己跑出的机器证据算数：
-verify_subtask 的机跑结果、你自己重跑的取证命令、你自己读过的 diff。
-禁止把子代理"我跑过了，全绿"转述成验收结论。
+A subagent's report is a claim, not an acceptance. Only machine evidence you
+(the main agent) produced yourself counts: verify_subtask's machine run, the
+evidence commands you re-ran yourself, the diffs you read yourself.
+Passing a subagent's "I ran it, all green" off as an acceptance conclusion is
+forbidden.
 
-## 逐 case 核对，不只看绿
+## Check case by case, not just the green
 
-机器全绿 ≠ 验收通过。逐条核对：
-- 取证命令是否真的从 observationSource（真实入口）采集——
-  自产 JSON 的命令（printf 直接输出预期值）机器也会判绿，但那是比对空气
-- expected 是否钉在可观测行为上（错误消息原文、落库状态、返回值），
-  而不是测试通过数/编译标记
-- 契约引用物（消息字样、测试类名）是否被断言——执行者改了字样而测试没断言它，
-  机器绿了但上层契约已断
+Machine all-green ≠ acceptance passed. Check item by item:
+- Does the evidence command actually collect from the observationSource (the
+  real entry point) — a command that self-produces JSON (printf printing the
+  expected value directly) also goes machine-green, but it compares against
+  nothing
+- Is expected pinned onto observable behavior (error message verbatim,
+  database state, return value) rather than test-pass counts/compile markers
+- Are contract references (message wording, test class names) asserted —
+  the executor changed the wording and no test asserts it; machine green but
+  the upper-level contract is broken
 
-## 改动完整性：测试面盘点（易漏盲区）
+## Change completeness: test-surface inventory (easily missed blind spot)
 
-验收时对照改动清单逐项问：
-- 这次改了的行为，对应的旧测试改了没有？——改行为不改测试 = 改动不完整
-- 这次删了的功能，它的测试删了没有？——孤儿测试（测的行为已不存在）必须清掉
-- 新加的测试，是否调用的是真实实现而不是替身
+At acceptance, ask item by item against the change list:
+- For the behavior changed this time, was the corresponding old test changed?
+  Changed behavior without changed tests = incomplete change
+- For the feature removed this time, was its test deleted? — Orphan tests
+  (testing behavior that no longer exists) must be cleaned up
+- For newly added tests, do they call the real implementation, not a stand-in
 
-**红线：看到测试失败，先分诊是不是孤儿测试**，再当实现 bug 修：
-1. 查该测试测的行为是否还被计划要求 → 还要求 → 实现 bug，按契约修实现
-2. 不再要求 → 孤儿测试：按计划清理（删除或改写为新行为的测试），
-   清理动作回写改动清单——删测试也是改动，不是验收时随手删
+**Red line: on seeing a test failure, first triage whether it is an orphan
+test**, then treat it as an implementation bug:
+1. Check whether the behavior the test covers is still required by the plan →
+   still required → implementation bug; fix the implementation per the contract
+2. No longer required → orphan test: clean up per the plan (delete or rewrite
+   as a test of the new behavior), and write the cleanup back into the change
+   list — deleting a test is a change too, not something to do casually at
+   acceptance time
 
-不分诊就修 = 把"我删了行为你还在测"当 bug 研究半天。
+Triaging first vs fixing first is the difference between hours spent on "I
+deleted the behavior you are still testing" treated as a bug.
 
-## 失败分诊：IMPLEMENTATION vs PLAN
+## Failure triage: IMPLEMENTATION vs PLAN
 
-契约失败时按根因轴分诊，顺序固定：
-1. 先读真实代码，确认执行者是否照 spec 做了——没照做 → IMPLEMENTATION，
-   按原 cases 修实现重试（不修 spec）
-2. 照做了还是失败 → PLAN（契约本身错：预期值/取证命令/用例设计），
-   修订计划重批或修 spec，不回头改实现去凑旧预期
+On contract failure, triage along the root-cause axis, order fixed:
+1. First read the real code and confirm whether the executor followed the
+   spec — it did not → IMPLEMENTATION; fix the implementation per the original
+   cases and retry (do not fix the spec)
+2. It did and still fails → PLAN (the contract itself is wrong: expected
+   value/evidence command/case design); revise the plan for re-approval or fix
+   the spec; do not go back and change the implementation to fit the old
+   expectation
 
-禁止的兜底：为了让 case 变绿改预期值、改取证命令、改断言——
-预期值与契约变了必须走修订（PLAN 轴），静默改 = 掩盖分歧。
+Forbidden fallbacks: changing expected values, evidence commands, or assertions
+to make a case green — expected values and contracts changed must go through
+revision (the PLAN axis); silently changing = covering up divergence.
 
-## UI 改动加验截图
+## Add screenshots for UI changes
 
-改动触及 UI 且项目可截图时，跑截图设施，图随验收一起交付；
-产不出就省略，不解释。
+When the change touches UI and the project can capture screenshots, run the
+screenshot facility and deliver the images along with the acceptance;
+if they cannot be produced, omit without explanation.
 
-## 用完即卸载
+## Unload after use
 
-全部子任务验收完毕（最后一个 PASS 或计划归档）后调用 unload_skill。
+After all subtasks are accepted (the last PASS or the plan archived), call
+unload_skill.
