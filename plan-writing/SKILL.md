@@ -36,6 +36,11 @@ one subtask = one spec = one set of contract cases.
 The complete translation of PRD acceptance criteria into executable
 evidence-collection cases (see below).
 
+## Existing-assertion change manifest
+Every existing test assertion this plan expects to flip, listed with
+file / old expectation / new expectation / which existing invariant it
+overturns. Write `无` when the plan changes no existing assertion.
+
 ## Anti-patterns
 Pin the pitfalls this project has hit, so executors do not repeat them
 (self-produced JSON, test-pass markers used as expected values, etc.).
@@ -73,6 +78,29 @@ each case answers four things:
    from the observationSource; producing the JSON itself is forbidden
    (see the printf case in anti-patterns)
 
+## Core discipline 3: user ruling scope, PRD precedence, assertion manifest
+
+- **A user ruling changes only what it names.** When a decision traces back to
+  something the user said, the plan states the ruling, names the exact object it
+  targets (which panel / which side / which screen), and lists in the same
+  decision the behavior explicitly left unchanged. A ruling about one object may
+  not be expanded into a layout model, a mechanism, or a rule covering others.
+  Colloquial rulings ("the old UI was right") carry no acceptance meaning until
+  translated into an observable behavior: translate, confirm with the user, then
+  write it into the plan.
+- **The plan may not overturn a rule already written in the PRD.** If the plan
+  would change any requirement or rule the PRD (kanban card) already states,
+  stop: revise the PRD first and get the user's ruling on that change. A
+  "key decision" inside the plan is not a substitute for revising the PRD —
+  otherwise the PRD and the code silently diverge.
+- **Assertion change manifest.** Every existing test assertion the plan expects
+  to flip is listed explicitly (file, old expectation, new expectation, which
+  existing invariant it overturns). An existing assertion absent from the list
+  must not be changed by executors. The instruction "if an assertion fails after
+  the change, fix the assertion to match the new behavior" is forbidden — a
+  failing assertion is a signal that a previously guaranteed behavior is being
+  overturned, and it comes back to the plan and the user.
+
 ## Anti-patterns (real historical incidents; include in every plan)
 
 - ❌ `printf '{"V-01":"1"}'` — the command produces the JSON itself; the
@@ -84,6 +112,10 @@ each case answers four things:
   constant) — proves the code exists, not that the behavior happens
 - ❌ A case testing a single typical value (input 1 yields 2) — a hardcoded
   implementation passes too; the test has no discriminating power
+- ❌ Rewriting an existing assertion so it accepts the new behavior — the suite
+  stays green while a guaranteed behavior is silently retracted
+- ❌ Expanding one user ruling (about one panel / one side) into a whole layout
+  model or mechanism the user never asked for
 
 ## Connection up and down
 
