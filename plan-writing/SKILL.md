@@ -56,6 +56,13 @@ The change list is not code only: for every added/removed/changed behavior,
 list the corresponding add/remove/change of existing tests.
 Changed behavior without "which test changes accordingly", removed feature
 without "test deletion" — the plan is incomplete.
+- **Stale-test cleanup is an explicit subtask output, not an afterthought.**
+  Every plan includes, in its change manifest, the tests made obsolete by
+  this change (testing removed behavior / asserting old values / exercising
+  code paths that no longer exist), and who deletes or rewrites them. The
+  cleanup happens in the same subtask as the code change — a code change
+  merged with its stale tests left behind is an incomplete change, the same
+  rank as failing tests.
 Only the main agent can see both the PRD (how behavior changes) and the full
 test landscape (which tests are affected); this step cannot be delegated.
 
@@ -116,6 +123,18 @@ each case answers four things:
   stays green while a guaranteed behavior is silently retracted
 - ❌ Expanding one user ruling (about one panel / one side) into a whole layout
   model or mechanism the user never asked for
+
+## Core discipline 4: guardrail — every optimization target is paired with a metric that must not get worse
+
+For any subtask whose goal is a measurable improvement (speed, size, token
+usage, success rate), its cases must include a **guardrail observation**: a
+second metric that must not degrade while chasing the target. A target
+without a guardrail invites gaming — faster because error paths were
+removed, cheaper because output was truncated. Write it as an extra case on
+the same observation point ("X improves AND Y stays within <limit>").
+"None" is not a guardrail. Report optimization results as
+`metric before → after (guardrail: g before → after)`; a target reading
+without the guardrail reading is not a result.
 
 ## Connection up and down
 

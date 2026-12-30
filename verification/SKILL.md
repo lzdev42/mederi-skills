@@ -38,6 +38,12 @@ At acceptance, ask item by item against the change list:
   Changed behavior without changed tests = incomplete change
 - For the feature removed this time, was its test deleted? — Orphan tests
   (testing behavior that no longer exists) must be cleaned up
+- **Stale tests left behind by the change itself**: tests that now assert
+  old values, exercise removed code paths, or guard behavior this change
+  intentionally overturned. Grep the touched modules' test files for
+  references to what changed; anything still asserting the old world is
+  leftover cleanup, and the acceptance is not complete until it is deleted
+  or rewritten. Leaving them red "for the next person" is forbidden.
 - For newly added tests, do they call the real implementation, not a stand-in
 
 **Red line: on seeing a test failure, first triage whether it is an orphan

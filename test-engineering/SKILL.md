@@ -72,6 +72,48 @@ agent's machine acceptance (verify_subtask running checkCommand) is the only
 authoritative anchor; the test agent's deep testing (value variation/platform
 matrix) is a supplementary defense line beyond the contract cases.
 
+## Real-logic tests: drive the program, not the functions
+
+Function-level tests are the dev-time floor: right after a feature is built,
+check the function does what was intended. The verification that matters is
+real-logic tests — enter from the entry point a real user would use (the
+program's public API / server endpoint / UI), run the real chain end to end,
+and assert the end state a user would observe. How to build them:
+
+- **The program under test is always real; mock only its counterparts.**
+  Testing a server → start the real server in the test and drive it with a
+  real client or plain HTTP. Testing a client → point it at a mock server.
+  Testing a component → real implementation with temp state; only the
+  services it depends on get test doubles. Never put a fake between the
+  test and the code being verified.
+- **If the UI can be driven, drive it**: a browser (embedded, or via an MCP/
+  tool that controls one) for web UIs, computer use for desktop apps —
+  build the app, operate it like a user would, assert on what appears.
+  Platforms the available tooling cannot operate are honestly excluded.
+- **Prefer seeded random data over fixed fixtures**: generate entities
+  randomly, assert invariants derived from the rules, print the seed on
+  failure. Fixed data lets a hardcoded implementation pass from memory;
+  random data forces the assertion to check the rule.
+- How the test harness actually implements any of this (harness scaffolding,
+  scripting, drivers) is the implementer's own business — the rule is about
+  what counts as a real-logic test, not a prescription of tooling.
+
+## Fewer, better tests
+
+Every test earns its place by covering a behavior nothing else covers. One
+real-logic test through the real chain subsumes many function-level tests:
+once it exists, the function-level tests duplicating its coverage become
+deletion candidates, not companions to keep. Do not add function-level tests
+for what a real-logic test already proves. When a test feels redundant,
+deleting it is preferred over adding a similar one. Test count is not a
+health metric; uncovered behavior is the only real gap.
+
+## Release testing is user-triggered
+
+Full pre-release testing (all layers, packaging checks) runs when the user
+asks for it. Do not spontaneously launch full-suite or release-check runs;
+if you believe one is due, say so in one sentence and let the user decide.
+
 ## When not to use it
 
 Trivial changes (a few lines, no behavioral semantic change) get no test agent:
