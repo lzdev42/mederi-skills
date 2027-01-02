@@ -1,11 +1,8 @@
 ---
 name: verification
 description: > 
-  Load when accepting a subagent's execution result. Applicable when a subagent
-  reports completion and verify_subtask or a manual check of the changes is about
-  to run. The reader is the main agent itself (the acceptor).
-  Write in the user's language; keep proper nouns with their English names in
-  parentheses, e.g. verify_subtask, observationSource, checkCommand, PLAN axis.
+  Load when a subagent reports completion and the main agent (the acceptor) is about
+  to run verify_subtask or its own machine checks.
 ---
 
 # Acceptance Standard

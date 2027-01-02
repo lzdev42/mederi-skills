@@ -1,13 +1,9 @@
 ---
 name: prd-writing
 description: > 
-  Load when writing a PRD (product requirements document). Applicable when the user
-  raises a new requirement or a major change, both sides have confirmed the requirement
-  points / business flow / expected outcome, and a formal requirement contract is about
-  to be produced. The PRD is stored in the kanban card detail (REQUIREMENT card) and is
-  the sole requirement source for the subsequent Implementation Plan.
-  Write in the user's language; keep proper nouns with their English names in
-  parentheses, e.g. PRD, REQUIREMENT card, Implementation Plan.
+  Load when the user's requirement is confirmed and it is time to produce the formal
+  requirement contract, stored in the kanban REQUIREMENT card and used as the sole
+  requirement source for the subsequent Implementation Plan.
 ---
 
 # PRD Writing Standard

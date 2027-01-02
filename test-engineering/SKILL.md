@@ -1,12 +1,8 @@
 ---
 name: test-engineering
 description: > 
-  Load when dispatching a test subagent. Applicable when a coding subagent has
-  reported implementation complete and the implementation needs thorough testing
-  (value-variation tests, all-platform compile tests). The reader is the main
-  agent (the dispatcher).
-  Write in the user's language; keep proper nouns with their English names in
-  parentheses, e.g. spec, verify_subtask, checkCommand.
+  Load when dispatching a test subagent: a coding subagent has reported completion
+  and the implementation needs value-variation and all-platform testing.
 ---
 
 # Test Engineering Standard

@@ -1,13 +1,9 @@
 ---
 name: web-security-discipline
 description: >
-  Load BEFORE writing any web, network, auth, or backend-serving code: HTTP
-  endpoints, webhooks, session/auth flows, CORS/TLS configuration, file upload
-  handling, or anything that parses untrusted network input. Covers the security
-  checklist that used to live in the resident prompt (authorization/IDOR,
-  webhook signature verification, SSRF, injection, file-upload and path safety)
-  in full detail with the reasoning behind each rule.
-  Do NOT load for pure local CLI, desktop UI, or offline data processing.
+  Load BEFORE writing web, network, auth, or backend-serving code: HTTP endpoints,
+  webhooks, session/auth flows, CORS/TLS, file uploads, or parsing untrusted network
+  input. Do not load for pure local CLI, desktop UI, or offline data processing.
 ---
 
 # Web Security Discipline

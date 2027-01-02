@@ -1,13 +1,9 @@
 ---
 name: plan-writing
 description: > 
-  Load when writing an Implementation Plan. Applicable when the PRD is finalized and
-  stored in a kanban card, it needs to be broken down into executable subtasks and
-  contract cases, and write_plan is about to be called. Upstream input is the PRD;
-  the downstream output is the basis of the Technical Spec.
-  Write in the user's language; keep proper nouns with their English names in
-  parentheses, e.g. PRD, Implementation Plan, Technical Spec, contract cases,
-  write_plan, checkCommand.
+  Load when the PRD is finalized in the kanban card and the work is broken down into
+  subtasks and contract cases before calling write_plan; its output is the basis of
+  the Technical Spec.
 ---
 
 # Implementation Plan Writing Standard

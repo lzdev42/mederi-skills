@@ -1,12 +1,8 @@
 ---
 name: spec-writing
 description: > 
-  Load when writing a Technical Spec. Applicable when the plan is approved and
-  generate_spec is about to be called to write a subtask's implementation spec for
-  the executing subagent. The reader is an executor who never joined the discussion
-  (possibly a cheap model).
-  Write in the user's language; keep proper nouns with their English names in
-  parentheses, e.g. Technical Spec, generate_spec, SPEC_FEEDBACK, checkCommand.
+  Load after the plan is approved, before calling generate_spec to write a subtask's
+  implementation spec for the executing subagent, which never joined the discussion.
 ---
 
 # Technical Spec Writing Standard
